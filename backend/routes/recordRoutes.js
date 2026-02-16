@@ -6,7 +6,13 @@ const router = express.Router();
 // Create or update health record for authenticated user (worker or doctor acting on behalf)
 router.post('/', authMiddleware, async (req, res) => {
   try {
-    const userId = req.body.userId || req.user.id;
+    // Workers can only create/update their own record; doctors/admins can act on behalf of a user
+    const requestedUserId = req.body.userId || req.user.id;
+    const isDoctorOrAdmin = ['doctor', 'admin'].includes(req.user.role);
+    const userId = isDoctorOrAdmin ? requestedUserId : req.user.id;
+    if (userId !== req.user.id && !isDoctorOrAdmin) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
     const { history, prescriptions, labReports, vaccinations, qrCodeId } = req.body;
 
     const rec = await HealthRecord.findOneAndUpdate(
