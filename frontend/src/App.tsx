@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useState, useCallback, useEffect } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { clearAuthToken, setOnUnauthorized } from './api';
 import { Card } from './components/ui/card';
 import { Button } from './components/ui/button';
@@ -10,6 +11,7 @@ import { DoctorDashboard } from './components/doctor-dashboard';
 import { GovernmentDashboard } from './components/government-dashboard';
 import { MultilingualChatbot } from './components/multilingual-chatbot';
 import { AuthSystem } from './components/auth-system';
+import { PublicWorker } from './pages/PublicWorker';
 import { 
   Smartphone, 
   Monitor, 
@@ -24,19 +26,20 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
 
-export default function App() {
+function MainApp() {
   const [currentInterface, setCurrentInterface] = useState('overview');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState<any | null>(null);
 
-  // Sample worker data - will be replaced by actual user data after authentication
+  // Worker data from current user – updates when profile/login changes (QR and DOB stay in sync)
   const sampleWorker = {
     name: currentUser?.name || 'Rajesh Kumar',
     healthId: currentUser?.healthId || 'MHC001234',
     phone: currentUser?.phone || '+91-9876543210',
     dateOfBirth: currentUser?.dateOfBirth || '15/05/1996',
     bloodGroup: currentUser?.bloodGroup || 'B+',
-    photo: currentUser?.photo || 'https://images.unsplash.com/photo-1542795126-6f5c1755a428?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBtaWdyYW50JTIwd29ya2VyJTIwY29uc3RydWN0aW9ufGVufDF8fHx8MTc1NzA5MDcwNXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral'
+    photo: currentUser?.photo || 'https://images.unsplash.com/photo-1542795126-6f5c1755a428?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBtaWdyYW50JTIwd29ya2VyJTIwY29uc3RydWN0aW9ufGVufDF8fHx8MTc1NzA5MDcwNXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
+    id: currentUser?.id != null ? String(currentUser.id) : currentUser?._id != null ? String(currentUser._id) : undefined,
   };
 
   const handleLogin = (userType: string, userData: any) => {
@@ -397,5 +400,16 @@ export default function App() {
       {/* Multilingual Chatbot */}
       <MultilingualChatbot />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/public/:id" element={<PublicWorker />} />
+        <Route path="*" element={<MainApp />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

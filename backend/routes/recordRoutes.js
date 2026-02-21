@@ -22,16 +22,12 @@ router.post('/', authMiddleware, async (req, res, next) => {
       return res.status(403).json({ error: 'Forbidden' });
     }
 
-    const { history, prescriptions, labReports, vaccinations, qrCodeId } = req.body;
-    const update = {
-      history,
-      prescriptions: Array.isArray(prescriptions) ? prescriptions : undefined,
-      labReports: Array.isArray(labReports) ? labReports : undefined,
-      vaccinations: Array.isArray(vaccinations) ? vaccinations : undefined,
-      qrCodeId,
-      lastUpdated: new Date(),
-    };
-    Object.keys(update).forEach((k) => update[k] === undefined && delete update[k]);
+    const update = { lastUpdated: new Date() };
+    if (typeof req.body.history === 'string') update.history = req.body.history.slice(0, 5000);
+    if (Array.isArray(req.body.prescriptions)) update.prescriptions = req.body.prescriptions.slice(0, 100);
+    if (Array.isArray(req.body.labReports)) update.labReports = req.body.labReports.slice(0, 100);
+    if (Array.isArray(req.body.vaccinations)) update.vaccinations = req.body.vaccinations.slice(0, 100);
+    if (req.body.qrCodeId != null) update.qrCodeId = String(req.body.qrCodeId).slice(0, 64);
 
     const rec = await HealthRecord.findOneAndUpdate(
       { userId },

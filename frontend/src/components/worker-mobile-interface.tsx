@@ -31,6 +31,8 @@ interface WorkerMobileInterfaceProps {
     dateOfBirth: string;
     bloodGroup: string;
     photo?: string;
+    /** MongoDB user id – used for dynamic QR URL */
+    id?: string;
   };
 }
 
@@ -82,6 +84,7 @@ export function WorkerMobileInterface({ workerData }: WorkerMobileInterfaceProps
               dateOfBirth={workerData.dateOfBirth}
               bloodGroup={workerData.bloodGroup}
               photo={workerData.photo}
+              userId={workerData.id != null ? String(workerData.id) : undefined}
             />
           </div>
 
@@ -270,6 +273,7 @@ export function WorkerMobileInterface({ workerData }: WorkerMobileInterfaceProps
           dateOfBirth={workerData.dateOfBirth}
           bloodGroup={workerData.bloodGroup}
           photo={workerData.photo}
+          userId={workerData.id != null ? String(workerData.id) : undefined}
         />
       </div>
 

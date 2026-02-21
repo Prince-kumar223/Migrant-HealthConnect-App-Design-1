@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { QrCode, Phone, Calendar, User } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { Phone, Calendar, User } from 'lucide-react';
 import { Card } from './ui/card';
 
 interface QRHealthCardProps {
@@ -10,7 +11,14 @@ interface QRHealthCardProps {
   bloodGroup?: string;
   photo?: string;
   printable?: boolean;
+  /** MongoDB user id – when provided, QR encodes dynamic URL and updates when this changes */
+  userId?: string;
 }
+
+const getPublicWorkerUrl = (userId: string): string => {
+  const base = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '');
+  return `${base.replace(/\/$/, '')}/public/${userId}`;
+};
 
 export function QRHealthCard({ 
   name, 
@@ -19,8 +27,12 @@ export function QRHealthCard({
   dateOfBirth, 
   bloodGroup = "O+",
   photo,
-  printable = false 
+  printable = false,
+  userId,
 }: QRHealthCardProps) {
+  const userIdStr = userId != null ? String(userId) : '';
+  const qrValue = userIdStr ? getPublicWorkerUrl(userIdStr) : '';
+
   return (
     <Card className={`${printable ? 'w-96 h-60' : 'w-full max-w-sm'} p-6 bg-gradient-to-br from-blue-50 to-green-50 border-2 border-blue-200 shadow-lg`}>
       <div className="flex flex-col space-y-4">
@@ -38,8 +50,12 @@ export function QRHealthCard({
               <p className="text-sm text-gray-600">ID: {healthId}</p>
             </div>
           </div>
-          <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center border-2 border-gray-200">
-            <QrCode className="w-12 h-12 text-gray-800" />
+          <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center border-2 border-gray-200 overflow-hidden">
+            {userIdStr && qrValue ? (
+              <QRCodeSVG value={qrValue} size={48} level="M" includeMargin={false} />
+            ) : (
+              <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xs text-center">No ID</div>
+            )}
           </div>
         </div>
         

@@ -6,7 +6,13 @@ const userSchema = new mongoose.Schema({
   aadhaar: { type: String, unique: true, sparse: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['worker','doctor','admin'], default: 'worker' },
-  language: { type: String, default: 'hi' }, // hi = Hindi
+  language: { type: String, default: 'hi' },
+  // Optional worker health details (for public QR profile)
+  dateOfBirth: { type: String },
+  bloodGroup: { type: String },
+  emergencyContact: { type: String },
+  healthId: { type: String },
+  photo: { type: String },
   createdAt: { type: Date, default: Date.now }
 });
 

@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const rawBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE = typeof rawBase === 'string' ? rawBase.replace(/\/+$/, '') : 'http://localhost:5000';
 
 let authToken = null;
 let onUnauthorized = null;
@@ -21,11 +22,13 @@ export function setOnUnauthorized(callback) {
   onUnauthorized = callback;
 }
 
-const api = axios.create({
-  baseURL: API_BASE,
+const axiosConfig = {
+  baseURL: API_BASE || undefined,
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
-});
+};
+
+const api = axios.create(axiosConfig);
 
 api.interceptors.request.use((config) => {
   if (authToken) {
@@ -47,6 +50,9 @@ api.interceptors.response.use(
   }
 );
 
+/** Public API client: no auth token sent (safe for public endpoints). */
+const publicApi = axios.create(axiosConfig);
+
 export async function registerUser(name, mobile, password, options = {}) {
   const { data } = await api.post('/api/auth/register', {
     name: (name || '').trim(),
@@ -54,6 +60,11 @@ export async function registerUser(name, mobile, password, options = {}) {
     password,
     aadhaar: options.aadhaar,
     language: options.language,
+    dateOfBirth: options.dateOfBirth,
+    bloodGroup: options.bloodGroup,
+    emergencyContact: options.emergencyContact,
+    healthId: options.healthId,
+    photo: options.photo,
   });
   return data;
 }
@@ -78,6 +89,13 @@ export async function getHealthRecord(userId) {
 
 export async function saveHealthRecord(payload) {
   const { data } = await api.post('/api/records', payload);
+  return data;
+}
+
+/** Fetch public worker profile by id (no auth). Uses public client so token is not sent. */
+export async function getPublicWorker(id) {
+  const safeId = encodeURIComponent(String(id).trim());
+  const { data } = await publicApi.get(`/api/users/public/${safeId}`);
   return data;
 }
 

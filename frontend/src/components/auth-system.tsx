@@ -62,7 +62,9 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
     homeDistrict: '',
     workSector: '',
     emergencyContact: '',
-    preferredLanguage: 'en'
+    preferredLanguage: 'en',
+    healthId: '',
+    photo: '',
   });
 
   const [doctorData, setDoctorData] = useState({
@@ -167,10 +169,26 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
         await registerUser(name, mobile, password, {
           aadhaar: workerData.aadharNumber || undefined,
           language: workerData.preferredLanguage || undefined,
+          dateOfBirth: workerData.dateOfBirth || undefined,
+          bloodGroup: workerData.bloodGroup || undefined,
+          emergencyContact: workerData.emergencyContact || undefined,
+          healthId: workerData.healthId || undefined,
+          photo: workerData.photo || undefined,
         });
         setError(null);
-        setAuthMode('login');
-        setLoginData((prev) => ({ ...prev, mobile }));
+        try {
+          const loginData = await loginUser(mobile, password);
+          setAuthToken(loginData.token);
+          onLogin(loginData.user?.role || 'worker', {
+            ...loginData.user,
+            userType: loginData.user?.role || 'worker',
+            phone: mobile,
+          });
+        } catch (loginErr: any) {
+          setAuthMode('login');
+          setLoginData((prev) => ({ ...prev, mobile }));
+          setError(loginErr.response?.data?.error || loginErr.message || 'Registered. Please sign in.');
+        }
       } catch (err: any) {
         setError(err.response?.data?.error || err.message || 'Registration failed');
       } finally {
