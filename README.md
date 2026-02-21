@@ -50,6 +50,8 @@ Optional: set `VITE_API_URL` (e.g. `http://localhost:5000`) if the API is on ano
 - `POST /api/records` – Create/update health record (auth required)
 - `GET /api/records/:userId` – Get record (owner or doctor/admin)
 
-## License
+## Production checklist
 
-MIT
+- **Backend:** Set `NODE_ENV=production`, `JWT_SECRET` (min 32 chars), `MONGO_URI`, and `CORS_ORIGIN` to your frontend URL.
+- **Frontend:** Set `VITE_API_URL` to your backend API URL before building.
+- **Security:** Never commit `.env`; use your platform’s env/config for secrets.

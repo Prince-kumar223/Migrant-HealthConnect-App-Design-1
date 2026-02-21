@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useState } from 'react';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
@@ -22,8 +23,10 @@ import {
   Calendar,
   UserCheck,
   Shield,
-  FileText
+  FileText,
+  Loader2
 } from 'lucide-react';
+import { loginUser, registerUser, setAuthToken } from '../api';
 
 interface AuthSystemProps {
   onLogin: (userType: string, userData: any) => void;
@@ -35,9 +38,11 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
   const [userType, setUserType] = useState<'worker' | 'doctor' | 'hospital' | ''>('');
   const [showPassword, setShowPassword] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
-  
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const [loginData, setLoginData] = useState({
-    email: '',
+    mobile: '',
     password: ''
   });
 
@@ -103,7 +108,10 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
     { code: 'bn', name: 'Bengali', nativeName: 'বাংলা' },
     { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்' },
     { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം' },
-    { code: 'or', name: 'Odia', nativeName: 'ଓଡ଼ିଆ' }
+    { code: 'or', name: 'Odia', nativeName: 'ଓଡ଼ିଆ' },
+    { code: 'mr', name: 'Marathi', nativeName: 'मराठी' },
+    { code: 'te', name: 'Telugu', nativeName: 'తెలుగు' },
+    { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ' },
   ];
 
   const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -112,40 +120,73 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
   const hospitalTypes = ['Government', 'Private', 'Trust/NGO', 'Corporate'];
   const departments = ['Emergency', 'General Medicine', 'Surgery', 'Cardiology', 'Neurology', 'Orthopedics', 'Gynecology', 'Pediatrics', 'Radiology', 'Laboratory'];
 
-  const handleLogin = () => {
-    // Mock login - in real app, this would validate credentials
-    const userData = {
-      email: loginData.email,
-      userType: userType,
-      name: userType === 'worker' ? 'xyz' : userType === 'doctor' ? 'Dr. xyz' : 'City General Hospital'
-    };
-    onLogin(userType, userData);
+  const handleLogin = async () => {
+    setError(null);
+    const mobile = String(loginData.mobile || '').replace(/\s/g, '');
+    if (!mobile || !loginData.password) {
+      setError('Mobile and password are required');
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await loginUser(mobile, loginData.password);
+      setAuthToken(data.token);
+      onLogin(data.user.role || userType, {
+        ...data.user,
+        userType: data.user.role || userType,
+        phone: mobile,
+      });
+    } catch (err: any) {
+      const msg = err.response?.data?.error || err.message || 'Login failed';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleRegister = () => {
-    let userData;
-    
+  const handleRegister = async () => {
+    setError(null);
     if (userType === 'worker') {
-      userData = {
-        ...workerData,
-        userType: 'worker',
-        healthId: `MHC${Math.random().toString().slice(2, 8)}`
-      };
-    } else if (userType === 'doctor') {
-      userData = {
-        ...doctorData,
-        userType: 'doctor',
-        doctorId: `DOC${Math.random().toString().slice(2, 8)}`
-      };
-    } else {
-      userData = {
-        ...hospitalData,
-        userType: 'hospital',
-        hospitalId: `HSP${Math.random().toString().slice(2, 8)}`
-      };
+      const name = workerData.fullName?.trim();
+      const mobile = String(workerData.phone || '').replace(/\s/g, '');
+      const { password, confirmPassword } = workerData;
+      if (!name || !mobile || !password) {
+        setError('Name, mobile and password are required');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Passwords do not match');
+        return;
+      }
+      if (password.length < 8) {
+        setError('Password must be at least 8 characters');
+        return;
+      }
+      setLoading(true);
+      try {
+        await registerUser(name, mobile, password, {
+          aadhaar: workerData.aadharNumber || undefined,
+          language: workerData.preferredLanguage || undefined,
+        });
+        setError(null);
+        setAuthMode('login');
+        setLoginData((prev) => ({ ...prev, mobile }));
+      } catch (err: any) {
+        setError(err.response?.data?.error || err.message || 'Registration failed');
+      } finally {
+        setLoading(false);
+      }
+      return;
     }
-    
-    onLogin(userType, userData);
+    if (userType === 'doctor' || userType === 'hospital') {
+      let userData: any;
+      if (userType === 'doctor') {
+        userData = { ...doctorData, userType: 'doctor', doctorId: `DOC${Math.random().toString().slice(2, 8)}`, name: doctorData.fullName };
+      } else {
+        userData = { ...hospitalData, userType: 'hospital', hospitalId: `HSP${Math.random().toString().slice(2, 8)}`, name: hospitalData.hospitalName };
+      }
+      onLogin(userType, userData);
+    }
   };
 
   if (authMode === 'select') {
@@ -331,14 +372,20 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
           </div>
 
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleLogin(); }}>
+            {error && (
+              <div className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+                {error}
+              </div>
+            )}
             <div>
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="mobile">Mobile Number</Label>
               <Input
-                id="email"
-                type="email"
-                value={loginData.email}
-                onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                placeholder={`Enter your ${userType} email`}
+                id="mobile"
+                type="tel"
+                inputMode="numeric"
+                value={loginData.mobile}
+                onChange={(e) => setLoginData({ ...loginData, mobile: e.target.value })}
+                placeholder="10-digit mobile number"
                 required
               />
             </div>
@@ -378,13 +425,21 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
 
             <Button 
               type="submit" 
+              disabled={loading}
               className={`w-full ${
                 userType === 'worker' ? 'bg-blue-600 hover:bg-blue-700' : 
                 userType === 'doctor' ? 'bg-green-600 hover:bg-green-700' : 
                 'bg-purple-600 hover:bg-purple-700'
               }`}
             >
-              Sign In
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                'Sign In'
+              )}
             </Button>
           </form>
 
@@ -438,6 +493,11 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
           </div>
 
           <Card className="p-8">
+            {error && (
+              <div className="mb-4 rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+                {error}
+              </div>
+            )}
             {userType === 'worker' && (
               <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); handleRegister(); }}>
                 {/* Personal Information */}

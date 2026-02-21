@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { QrCode, Phone, Calendar, User } from 'lucide-react';
 import { Card } from './ui/card';
 

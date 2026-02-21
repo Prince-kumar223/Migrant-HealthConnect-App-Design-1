@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import * as React from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { clearAuthToken, setOnUnauthorized } from './api';
 import { Card } from './components/ui/card';
 import { Button } from './components/ui/button';
 import { Badge } from './components/ui/badge';
@@ -25,7 +27,7 @@ import { ImageWithFallback } from './components/figma/ImageWithFallback';
 export default function App() {
   const [currentInterface, setCurrentInterface] = useState('overview');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState<any | null>(null);
 
   // Sample worker data - will be replaced by actual user data after authentication
   const sampleWorker = {
@@ -43,11 +45,17 @@ export default function App() {
     setCurrentInterface(userType);
   };
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
+    clearAuthToken();
     setCurrentUser(null);
     setIsAuthenticated(false);
     setCurrentInterface('overview');
-  };
+  }, []);
+
+  useEffect(() => {
+    setOnUnauthorized(handleLogout);
+    return () => setOnUnauthorized(null);
+  }, [handleLogout]);
 
   // Show authentication system if not authenticated and trying to access protected interfaces
   if (!isAuthenticated && (currentInterface === 'worker' || currentInterface === 'doctor' || currentInterface === 'hospital')) {
