@@ -9,20 +9,26 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { WorkerMobileInterface } from './components/worker-mobile-interface';
 import { DoctorDashboard } from './components/doctor-dashboard';
 import { GovernmentDashboard } from './components/government-dashboard';
+import { HospitalDashboard } from './components/hospital-dashboard';
 import { MultilingualChatbot } from './components/multilingual-chatbot';
 import { AuthSystem } from './components/auth-system';
 import { PublicWorker } from './pages/PublicWorker';
-import { 
-  Smartphone, 
-  Monitor, 
-  BarChart3, 
-  Heart, 
-  Users, 
+import { AuthContext } from './contexts/AuthContext';
+import MigrantHealthConnectFooter from './contexts/MigrantHealthConnectFooter';
+
+
+
+import {
+  Smartphone,
+  Monitor,
+  BarChart3,
+  Heart,
+  Users,
   Activity,
   Shield,
   Globe,
   LogIn,
-  UserPlus
+  Building2
 } from 'lucide-react';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
 
@@ -75,8 +81,8 @@ function MainApp() {
       <div className="relative">
         <WorkerMobileInterface workerData={sampleWorker} />
         <MultilingualChatbot />
-        <div className="fixed top-4 right-4 z-50 flex gap-2">
-          <Button 
+        <div className="fixed top-4 right-4 z-50 flex gap-2 no-print">
+          <Button
             onClick={handleLogout}
             variant="outline"
             size="sm"
@@ -84,7 +90,7 @@ function MainApp() {
           >
             Logout
           </Button>
-          <Button 
+          <Button
             onClick={() => setCurrentInterface('overview')}
             variant="outline"
             size="sm"
@@ -103,7 +109,7 @@ function MainApp() {
         <DoctorDashboard />
         <MultilingualChatbot />
         <div className="fixed top-4 right-4 z-40 flex gap-2">
-          <Button 
+          <Button
             onClick={handleLogout}
             variant="outline"
             size="sm"
@@ -111,7 +117,7 @@ function MainApp() {
           >
             Logout
           </Button>
-          <Button 
+          <Button
             onClick={() => setCurrentInterface('overview')}
             variant="outline"
             size="sm"
@@ -129,7 +135,7 @@ function MainApp() {
       <div className="relative">
         <GovernmentDashboard />
         <div className="fixed top-4 right-4 z-50 flex gap-2">
-          <Button 
+          <Button
             onClick={handleLogout}
             variant="outline"
             size="sm"
@@ -137,7 +143,7 @@ function MainApp() {
           >
             Logout
           </Button>
-          <Button 
+          <Button
             onClick={() => setCurrentInterface('overview')}
             variant="outline"
             size="sm"
@@ -147,6 +153,15 @@ function MainApp() {
           </Button>
         </div>
       </div>
+    );
+  }
+
+  if (currentInterface === 'hospital') {
+    return (
+      <AuthContext.Provider value={{ user: currentUser, logout: handleLogout }}>
+        <HospitalDashboard />
+        <MultilingualChatbot />
+      </AuthContext.Provider>
     );
   }
 
@@ -173,7 +188,7 @@ function MainApp() {
                   <Badge className="bg-purple-100 text-purple-800">
                     Welcome, {currentUser.name}
                   </Badge>
-                  <Button 
+                  <Button
                     onClick={handleLogout}
                     variant="outline"
                     size="sm"
@@ -183,7 +198,7 @@ function MainApp() {
                 </div>
               )}
               {!isAuthenticated && (
-                <Button 
+                <Button
                   onClick={() => setCurrentInterface('auth')}
                   variant="outline"
                   size="sm"
@@ -205,7 +220,7 @@ function MainApp() {
             Comprehensive Healthcare for Migrant Workers
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            A unified digital platform providing healthcare access, medical records management, 
+            A unified digital platform providing healthcare access, medical records management,
             and health monitoring for migrant workers across India with multilingual support.
           </p>
         </div>
@@ -219,7 +234,7 @@ function MainApp() {
             <h3 className="font-semibold mb-2">Digital Health ID</h3>
             <p className="text-sm text-gray-600">Secure QR-based health cards with complete medical history</p>
           </Card>
-          
+
           <Card className="p-6 text-center hover:shadow-lg transition-shadow">
             <div className="w-12 h-12 bg-green-100 rounded-full mx-auto mb-4 flex items-center justify-center">
               <Activity className="w-6 h-6 text-green-600" />
@@ -227,7 +242,7 @@ function MainApp() {
             <h3 className="font-semibold mb-2">Telemedicine</h3>
             <p className="text-sm text-gray-600">Remote consultations with multilingual support</p>
           </Card>
-          
+
           <Card className="p-6 text-center hover:shadow-lg transition-shadow">
             <div className="w-12 h-12 bg-orange-100 rounded-full mx-auto mb-4 flex items-center justify-center">
               <BarChart3 className="w-6 h-6 text-orange-600" />
@@ -235,7 +250,7 @@ function MainApp() {
             <h3 className="font-semibold mb-2">AI Analytics</h3>
             <p className="text-sm text-gray-600">Predictive health insights and outbreak detection</p>
           </Card>
-          
+
           <Card className="p-6 text-center hover:shadow-lg transition-shadow">
             <div className="w-12 h-12 bg-purple-100 rounded-full mx-auto mb-4 flex items-center justify-center">
               <Globe className="w-6 h-6 text-purple-600" />
@@ -248,7 +263,7 @@ function MainApp() {
         {/* Interface Showcase */}
         <div className="space-y-8">
           <h3 className="text-2xl font-bold text-center text-gray-900">System Interfaces</h3>
-          
+
           <div className="grid grid-cols-3 gap-8">
             {/* Worker Mobile App */}
             <Card className="p-6 hover:shadow-xl transition-shadow cursor-pointer group">
@@ -261,7 +276,7 @@ function MainApp() {
                   <p className="text-sm text-gray-600">Flutter/React Native UI</p>
                 </div>
               </div>
-              
+
               <div className="aspect-[9/16] bg-gray-100 rounded-lg overflow-hidden mb-4 relative">
                 <ImageWithFallback
                   src="https://images.unsplash.com/photo-1542795126-6f5c1755a428?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBtaWdyYW50JTIwd29ya2VyJTIwY29uc3RydWN0aW9ufGVufDF8fHx8MTc1NzA5MDcwNXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
@@ -275,7 +290,7 @@ function MainApp() {
                   </div>
                 </div>
               </div>
-              
+
               <ul className="text-sm text-gray-600 space-y-2">
                 <li>• Digital Health Card with QR Code</li>
                 <li>• Multilingual Support (5 Languages)</li>
@@ -283,8 +298,8 @@ function MainApp() {
                 <li>• Video Consultation</li>
                 <li>• Vaccination Tracking</li>
               </ul>
-              
-              <Button 
+
+              <Button
                 className="w-full mt-4 bg-blue-600 hover:bg-blue-700 group-hover:shadow-lg transition-all"
                 onClick={() => setCurrentInterface('worker')}
               >
@@ -303,7 +318,7 @@ function MainApp() {
                   <p className="text-sm text-gray-600">Desktop Interface (1440px)</p>
                 </div>
               </div>
-              
+
               <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden mb-4 relative">
                 <ImageWithFallback
                   src="https://images.unsplash.com/photo-1542868727-a1fc9a8a0ab8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsdGhjYXJlJTIwbWVkaWNhbCUyMGhvc3BpdGFsfGVufDF8fHx8MTc1NzA5MDcwMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
@@ -317,7 +332,7 @@ function MainApp() {
                   </div>
                 </div>
               </div>
-              
+
               <ul className="text-sm text-gray-600 space-y-2">
                 <li>• Patient Lookup with QR Scan</li>
                 <li>• Medical Records Management</li>
@@ -325,8 +340,8 @@ function MainApp() {
                 <li>• Consent Management</li>
                 <li>• Analytics & Insights</li>
               </ul>
-              
-              <Button 
+
+              <Button
                 className="w-full mt-4 bg-green-600 hover:bg-green-700 group-hover:shadow-lg transition-all"
                 onClick={() => setCurrentInterface('doctor')}
               >
@@ -345,7 +360,7 @@ function MainApp() {
                   <p className="text-sm text-gray-600">Dark Mode Analytics</p>
                 </div>
               </div>
-              
+
               <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden mb-4 relative">
                 <div className="absolute inset-0 bg-purple-600 bg-opacity-90 flex items-center justify-center">
                   <div className="text-center text-white">
@@ -354,7 +369,7 @@ function MainApp() {
                   </div>
                 </div>
               </div>
-              
+
               <ul className="text-sm text-gray-600 space-y-2">
                 <li>• India Heatmap with Disease Clusters</li>
                 <li>• AI Predictive Health Alerts</li>
@@ -362,8 +377,8 @@ function MainApp() {
                 <li>• Vaccination Coverage Reports</li>
                 <li>• Real-time Health Monitoring</li>
               </ul>
-              
-              <Button 
+
+              <Button
                 className="w-full mt-4 bg-purple-600 hover:bg-purple-700 group-hover:shadow-lg transition-all"
                 onClick={() => setCurrentInterface('government')}
               >
@@ -397,8 +412,11 @@ function MainApp() {
         </div>
       </div>
 
+      <MigrantHealthConnectFooter />
       {/* Multilingual Chatbot */}
       <MultilingualChatbot />
+
+
     </div>
   );
 }

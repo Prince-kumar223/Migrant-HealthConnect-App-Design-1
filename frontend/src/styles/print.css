@@ -1,0 +1,41 @@
+/* Print: show only the health card area, hide rest of UI */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    min-height: 100vh;
+    padding: 1rem;
+    margin: 0;
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* Ensure card and QR look good on paper */
+  .print-area .card {
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+    max-width: 22rem;
+    margin: 0 auto;
+  }
+
+  /* Hide "Open profile link" when printing to keep card clean */
+  .print-area a[href*="/public/"] {
+    display: none !important;
+  }
+}

@@ -19,7 +19,8 @@ import {
   Languages,
   QrCode,
   Download,
-  Eye
+  Eye,
+  Printer
 } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 
@@ -249,11 +250,13 @@ export function WorkerMobileInterface({ workerData }: WorkerMobileInterfaceProps
     );
   }
 
+  const handlePrint = () => window.print();
+
   return (
     <div className="max-w-sm mx-auto bg-gray-50 min-h-screen">
-      {/* Header */}
-      <div className="bg-blue-600 text-white p-4">
-        <div className="flex items-center justify-between mb-4">
+      {/* Header - hidden when printing */}
+      <div className="bg-blue-600 text-white p-4 no-print">
+        <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold">HealthConnect</h1>
           <div className="flex items-center space-x-2">
             <Button variant="ghost" size="sm" className="text-white">
@@ -264,8 +267,10 @@ export function WorkerMobileInterface({ workerData }: WorkerMobileInterfaceProps
             </Button>
           </div>
         </div>
+      </div>
 
-        {/* Profile Card */}
+      {/* Profile Card - only this section prints */}
+      <div className="p-4 print-area">
         <QRHealthCard
           name={workerData.name}
           healthId={workerData.healthId}
@@ -275,10 +280,19 @@ export function WorkerMobileInterface({ workerData }: WorkerMobileInterfaceProps
           photo={workerData.photo}
           userId={workerData.id != null ? String(workerData.id) : undefined}
         />
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full mt-3 no-print bg-white border-blue-300 text-blue-700 hover:bg-blue-50"
+          onClick={handlePrint}
+        >
+          <Printer className="w-4 h-4 mr-2" />
+          Print health card
+        </Button>
       </div>
 
-      {/* Quick Actions */}
-      <div className="p-4 space-y-4">
+      {/* Quick Actions - hidden when printing */}
+      <div className="p-4 space-y-4 no-print">
         <h2 className="font-semibold text-gray-900">Quick Actions</h2>
         
         <div className="grid grid-cols-2 gap-3">

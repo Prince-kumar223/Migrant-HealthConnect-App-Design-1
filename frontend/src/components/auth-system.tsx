@@ -8,12 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Badge } from './ui/badge';
 import { Checkbox } from './ui/checkbox';
-import { 
-  Heart, 
-  User, 
-  Stethoscope, 
-  Building2, 
-  Eye, 
+import {
+  Heart,
+  User,
+  Stethoscope,
+  Building2,
+  Eye,
   EyeOff,
   ArrowLeft,
   CheckCircle,
@@ -129,6 +129,19 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
       setError('Mobile and password are required');
       return;
     }
+
+    // Hospital and Doctor don't have backend DB accounts.
+    // Use direct access with the form data so the dashboard opens immediately.
+    if (userType === 'hospital' || userType === 'doctor') {
+      onLogin(userType, {
+        name: userType === 'hospital' ? 'Hospital Administrator' : 'Doctor',
+        role: userType,
+        userType: userType,
+        phone: mobile,
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       const data = await loginUser(mobile, loginData.password);
@@ -167,11 +180,19 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
       setLoading(true);
       try {
         await registerUser(name, mobile, password, {
+          email: workerData.email || undefined,
           aadhaar: workerData.aadharNumber || undefined,
           language: workerData.preferredLanguage || undefined,
+          gender: workerData.gender || undefined,
           dateOfBirth: workerData.dateOfBirth || undefined,
           bloodGroup: workerData.bloodGroup || undefined,
+          currentState: workerData.currentState || undefined,
+          currentDistrict: workerData.currentDistrict || undefined,
+          homeState: workerData.homeState || undefined,
+          homeDistrict: workerData.homeDistrict || undefined,
+          workSector: workerData.workSector || undefined,
           emergencyContact: workerData.emergencyContact || undefined,
+          role: 'worker',
           healthId: workerData.healthId || undefined,
           photo: workerData.photo || undefined,
         });
@@ -213,15 +234,15 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
         <div className="w-full max-w-4xl">
           {/* Header */}
           <div className="text-center mb-8">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               onClick={onBack}
               className="absolute top-6 left-6"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Home
             </Button>
-            
+
             <div className="flex items-center justify-center mb-6">
               <div className="w-16 h-16 bg-blue-600 rounded-xl flex items-center justify-center">
                 <Heart className="w-8 h-8 text-white" />
@@ -255,7 +276,7 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
                     <span>Telemedicine Access</span>
                   </div>
                 </div>
-                <Button 
+                <Button
                   className="w-full bg-blue-600 hover:bg-blue-700"
                   onClick={() => {
                     setUserType('worker');
@@ -289,7 +310,7 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
                     <span>Analytics Dashboard</span>
                   </div>
                 </div>
-                <Button 
+                <Button
                   className="w-full bg-green-600 hover:bg-green-700"
                   onClick={() => {
                     setUserType('doctor');
@@ -323,7 +344,7 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
                     <span>System Integration</span>
                   </div>
                 </div>
-                <Button 
+                <Button
                   className="w-full bg-purple-600 hover:bg-purple-700"
                   onClick={() => {
                     setUserType('hospital');
@@ -363,28 +384,27 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center p-4">
         <Card className="w-full max-w-md p-8">
           <div className="text-center mb-6">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               onClick={() => setAuthMode('select')}
               className="absolute top-6 left-6"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
-            
+
             <div className="flex items-center justify-center mb-4">
-              <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                userType === 'worker' ? 'bg-blue-100' : 
+              <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${userType === 'worker' ? 'bg-blue-100' :
                 userType === 'doctor' ? 'bg-green-100' : 'bg-purple-100'
-              }`}>
+                }`}>
                 {userType === 'worker' && <User className="w-6 h-6 text-blue-600" />}
                 {userType === 'doctor' && <Stethoscope className="w-6 h-6 text-green-600" />}
                 {userType === 'hospital' && <Building2 className="w-6 h-6 text-purple-600" />}
               </div>
             </div>
             <h2 className="text-2xl font-semibold mb-2">
-              {userType === 'worker' ? 'Worker Login' : 
-               userType === 'doctor' ? 'Doctor Login' : 'Hospital Login'}
+              {userType === 'worker' ? 'Worker Login' :
+                userType === 'doctor' ? 'Doctor Login' : 'Hospital Login'}
             </h2>
             <p className="text-gray-600">Enter your credentials to continue</p>
           </div>
@@ -441,14 +461,13 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
               </Button>
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={loading}
-              className={`w-full ${
-                userType === 'worker' ? 'bg-blue-600 hover:bg-blue-700' : 
-                userType === 'doctor' ? 'bg-green-600 hover:bg-green-700' : 
-                'bg-purple-600 hover:bg-purple-700'
-              }`}
+              className={`w-full ${userType === 'worker' ? 'bg-blue-600 hover:bg-blue-700' :
+                userType === 'doctor' ? 'bg-green-600 hover:bg-green-700' :
+                  'bg-purple-600 hover:bg-purple-700'
+                }`}
             >
               {loading ? (
                 <>
@@ -464,9 +483,9 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
               Don't have an account?{' '}
-              <Button 
-                variant="link" 
-                size="sm" 
+              <Button
+                variant="link"
+                size="sm"
                 onClick={() => setAuthMode('register')}
                 className="p-0"
               >
@@ -484,28 +503,27 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 p-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-6">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               onClick={() => setAuthMode('login')}
               className="absolute top-6 left-6"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Login
             </Button>
-            
+
             <div className="flex items-center justify-center mb-4">
-              <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                userType === 'worker' ? 'bg-blue-100' : 
+              <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${userType === 'worker' ? 'bg-blue-100' :
                 userType === 'doctor' ? 'bg-green-100' : 'bg-purple-100'
-              }`}>
+                }`}>
                 {userType === 'worker' && <User className="w-6 h-6 text-blue-600" />}
                 {userType === 'doctor' && <Stethoscope className="w-6 h-6 text-green-600" />}
                 {userType === 'hospital' && <Building2 className="w-6 h-6 text-purple-600" />}
               </div>
             </div>
             <h2 className="text-2xl font-semibold mb-2">
-              {userType === 'worker' ? 'Register as Migrant Worker' : 
-               userType === 'doctor' ? 'Register as Doctor' : 'Register Hospital'}
+              {userType === 'worker' ? 'Register as Migrant Worker' :
+                userType === 'doctor' ? 'Register as Doctor' : 'Register Hospital'}
             </h2>
             <p className="text-gray-600">Create your account to get started</p>
           </div>
@@ -1088,8 +1106,8 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
 
                 <div className="space-y-3">
                   <div className="flex items-center space-x-2">
-                    <Checkbox 
-                      id="emergencyServices" 
+                    <Checkbox
+                      id="emergencyServices"
                       checked={hospitalData.emergencyServices}
                       onCheckedChange={(checked) => setHospitalData({ ...hospitalData, emergencyServices: checked as boolean })}
                     />
@@ -1114,9 +1132,9 @@ export function AuthSystem({ onLogin, onBack }: AuthSystemProps) {
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
                 Already have an account?{' '}
-                <Button 
-                  variant="link" 
-                  size="sm" 
+                <Button
+                  variant="link"
+                  size="sm"
                   onClick={() => setAuthMode('login')}
                   className="p-0"
                 >

@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -9,7 +10,6 @@ const errorHandler = require('./middleware/errorHandler');
 
 dotenv.config();
 validateEnv();
-connectDB();
 
 const app = express();
 
@@ -27,7 +27,7 @@ app.use(express.json({ limit: '1mb' }));
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 100,
   message: { error: 'Too many attempts, try again later' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -45,6 +45,18 @@ app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'API is running successfully' });
 });
 
+// Health check: verifies database connection (for monitoring / startup checks)
+app.get('/api/health', (req, res) => {
+  const dbState = mongoose.connection.readyState;
+  const connected = dbState === 1; // 0=disconnected, 1=connected, 2=connecting, 3=disconnecting
+  const status = connected ? 'ok' : 'degraded';
+  res.status(connected ? 200 : 503).json({
+    status,
+    database: connected ? 'connected' : 'disconnected',
+    dbState,
+  });
+});
+
 app.use('/api/auth', authLimiter, require('./routes/authRoutes'));
 app.use('/api', apiLimiter);
 app.use('/api/users', require('./routes/userRoutes'));
@@ -53,6 +65,9 @@ app.use('/api/records', require('./routes/recordRoutes'));
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
-});
+(async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
+  });
+})();

@@ -31,9 +31,9 @@ router.get('/public/:id', publicRouteLimiter, validateObjectId('id'), async (req
 
 router.get('/me', authMiddleware, async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await User.findById(req.user.id).select('-password').lean();
     if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user);
+    res.json({ ...user, id: String(user._id), phone: user.mobile });
   } catch (err) {
     next(err);
   }
@@ -41,9 +41,9 @@ router.get('/me', authMiddleware, async (req, res, next) => {
 
 router.get('/:id', authMiddleware, requireRole(['doctor', 'admin']), validateObjectId('id'), async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id).select('-password');
+    const user = await User.findById(req.params.id).select('-password').lean();
     if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user);
+    res.json({ ...user, id: String(user._id), phone: user.mobile });
   } catch (err) {
     next(err);
   }

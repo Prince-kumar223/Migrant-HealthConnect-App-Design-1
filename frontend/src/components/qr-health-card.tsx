@@ -15,10 +15,13 @@ interface QRHealthCardProps {
   userId?: string;
 }
 
-const getPublicWorkerUrl = (userId: string): string => {
-  const base = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '');
-  return `${base.replace(/\/$/, '')}/public/${userId}`;
-};
+/** Build absolute URL for public worker profile (used in QR and share link). */
+export function getPublicWorkerUrl(userId: string): string {
+  const base =
+    (typeof import.meta.env.VITE_APP_URL === 'string' && import.meta.env.VITE_APP_URL.trim()) ||
+    (typeof window !== 'undefined' ? window.location.origin : '');
+  return `${String(base).replace(/\/+$/, '')}/public/${encodeURIComponent(userId)}`;
+}
 
 export function QRHealthCard({ 
   name, 
@@ -50,11 +53,11 @@ export function QRHealthCard({
               <p className="text-sm text-gray-600">ID: {healthId}</p>
             </div>
           </div>
-          <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center border-2 border-gray-200 overflow-hidden">
+          <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center border-2 border-gray-200 p-1.5 shrink-0">
             {userIdStr && qrValue ? (
-              <QRCodeSVG value={qrValue} size={48} level="M" includeMargin={false} />
+              <QRCodeSVG value={qrValue} size={printable ? 120 : 96} level="M" includeMargin={false} />
             ) : (
-              <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xs text-center">No ID</div>
+              <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xs text-center">Log in for QR</div>
             )}
           </div>
         </div>
@@ -75,9 +78,19 @@ export function QRHealthCard({
           <span className="text-sm text-gray-700">Emergency: {emergencyContact}</span>
         </div>
         
-        <div className="text-center pt-2">
+        <div className="text-center pt-2 space-y-1">
           <p className="text-xs text-gray-500">Migrant HealthConnect</p>
           <p className="text-xs text-gray-500">Scan QR for medical records</p>
+          {userIdStr && qrValue && (
+            <a
+              href={qrValue}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-blue-600 hover:underline block mt-1"
+            >
+              Open profile link
+            </a>
+          )}
         </div>
       </div>
     </Card>

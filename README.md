@@ -1,45 +1,23 @@
-# Migrant HealthConnect
-
-A digital health record platform for migrant workers in India, with multilingual support, QR-based health cards, and dashboards for workers, doctors, and government analytics.
-
-**Repository:** [https://github.com/Prince-kumar223/Migrant-HealthConnect-App-Design-1](https://github.com/Prince-kumar223/Migrant-HealthConnect-App-Design-1)
-
 ## Project structure
 
 - **`frontend/`** – React (Vite) + TypeScript UI: worker mobile view, doctor dashboard, government analytics, auth flows.
 - **`backend/`** – Node.js + Express + MongoDB API: auth (JWT), users, health records.
 
-## Quick start
+For a detailed breakdown of libraries and versions, see [TECH_STACK.md](./TECH_STACK.md).
 
 ### Backend
 
 ```bash
 cd backend
-cp .env.example .env   # Set MONGO_URI, JWT_SECRET, PORT
+cp .env.example .env   
 npm install
 npm run dev
 ```
 
 Runs by default on `http://localhost:5000`.
 
-### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
 
 Optional: set `VITE_API_URL` (e.g. `http://localhost:5000`) if the API is on another host.
-
-## Environment variables
-
-| Variable       | Where    | Description              |
-|----------------|----------|--------------------------|
-| `MONGO_URI`    | backend  | MongoDB connection string |
-| `JWT_SECRET`   | backend  | Secret for JWT signing   |
-| `PORT`         | backend  | Server port (default 5000) |
-| `VITE_API_URL` | frontend | Backend API base URL (optional) |
 
 ## API overview
 

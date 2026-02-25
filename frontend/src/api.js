@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-const rawBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const API_BASE = typeof rawBase === 'string' ? rawBase.replace(/\/+$/, '') : 'http://localhost:5000';
+const rawBase = import.meta.env.VITE_API_URL || '';
+const API_BASE = typeof rawBase === 'string' ? rawBase.replace(/\/+$/, '') : '';
 
 let authToken = null;
 let onUnauthorized = null;
@@ -54,14 +54,22 @@ api.interceptors.response.use(
 const publicApi = axios.create(axiosConfig);
 
 export async function registerUser(name, mobile, password, options = {}) {
-  const { data } = await api.post('/api/auth/register', {
+  const { data } = await publicApi.post('/api/auth/register', {
     name: (name || '').trim(),
     mobile: String(mobile || '').replace(/\s/g, ''),
+    email: options.email,
     password,
     aadhaar: options.aadhaar,
+    role: options.role || 'worker',
     language: options.language,
+    gender: options.gender,
     dateOfBirth: options.dateOfBirth,
     bloodGroup: options.bloodGroup,
+    currentState: options.currentState,
+    currentDistrict: options.currentDistrict,
+    homeState: options.homeState,
+    homeDistrict: options.homeDistrict,
+    workSector: options.workSector,
     emergencyContact: options.emergencyContact,
     healthId: options.healthId,
     photo: options.photo,
@@ -70,7 +78,7 @@ export async function registerUser(name, mobile, password, options = {}) {
 }
 
 export async function loginUser(mobile, password) {
-  const { data } = await api.post('/api/auth/login', {
+  const { data } = await publicApi.post('/api/auth/login', {
     mobile: String(mobile || '').replace(/\s/g, ''),
     password,
   });
@@ -96,6 +104,12 @@ export async function saveHealthRecord(payload) {
 export async function getPublicWorker(id) {
   const safeId = encodeURIComponent(String(id).trim());
   const { data } = await publicApi.get(`/api/users/public/${safeId}`);
+  return data;
+}
+
+/** Check API and database health (for monitoring / connection status). */
+export async function getHealth() {
+  const { data } = await publicApi.get('/api/health');
   return data;
 }
 

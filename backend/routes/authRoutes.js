@@ -19,11 +19,19 @@ router.post('/register', async (req, res, next) => {
   try {
     const name = sanitize(req.body.name, MAX_NAME_LENGTH);
     const mobile = sanitize(req.body.mobile).replace(/\s/g, '');
+    const email = sanitize(req.body.email, 100);
     const password = typeof req.body.password === 'string' ? req.body.password : '';
     const aadhaar = req.body.aadhaar ? sanitize(String(req.body.aadhaar), 12) : undefined;
+    const role = sanitize(req.body.role) || 'worker';
     const language = req.body.language ? sanitize(String(req.body.language), 10) : undefined;
+    const gender = req.body.gender ? sanitize(String(req.body.gender), 10) : undefined;
     const dateOfBirth = req.body.dateOfBirth ? sanitize(String(req.body.dateOfBirth), 20) : undefined;
     const bloodGroup = req.body.bloodGroup ? sanitize(String(req.body.bloodGroup), 5) : undefined;
+    const currentState = req.body.currentState ? sanitize(String(req.body.currentState), 100) : undefined;
+    const currentDistrict = req.body.currentDistrict ? sanitize(String(req.body.currentDistrict), 100) : undefined;
+    const homeState = req.body.homeState ? sanitize(String(req.body.homeState), 100) : undefined;
+    const homeDistrict = req.body.homeDistrict ? sanitize(String(req.body.homeDistrict), 100) : undefined;
+    const workSector = req.body.workSector ? sanitize(String(req.body.workSector), 100) : undefined;
     const emergencyContact = req.body.emergencyContact ? sanitize(String(req.body.emergencyContact), 20) : undefined;
     const healthId = req.body.healthId ? sanitize(String(req.body.healthId), 32) : undefined;
     const photo = req.body.photo ? sanitize(String(req.body.photo), 500) : undefined;
@@ -48,11 +56,19 @@ router.post('/register', async (req, res, next) => {
     const user = new User({
       name,
       mobile,
+      email,
       aadhaar,
       password: hashed,
+      role,
       language,
+      gender,
       dateOfBirth,
       bloodGroup,
+      currentState,
+      currentDistrict,
+      homeState,
+      homeDistrict,
+      workSector,
       emergencyContact,
       healthId,
       photo,
@@ -64,6 +80,7 @@ router.post('/register', async (req, res, next) => {
     safeUser.phone = safeUser.mobile;
     res.status(201).json({ message: 'Registered successfully', userId: user._id, user: safeUser });
   } catch (err) {
+    console.error('Register error:', err.message, err.stack);
     if (err.code === 11000) {
       return res.status(400).json({ error: 'Mobile or Aadhaar already registered' });
     }
