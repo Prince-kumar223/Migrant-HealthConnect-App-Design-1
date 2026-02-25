@@ -1,3 +1,4 @@
+Health care platform for migrant 
 ## Project structure
 
 - **`frontend/`** – React (Vite) + TypeScript UI: worker mobile view, doctor dashboard, government analytics, auth flows.
